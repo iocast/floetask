@@ -826,7 +826,7 @@ impl Floetask {
                 self.state.window.height = size.height;
                 // The OS also maximises and restores the window (snapping,
                 // dragging it off the top), so ask rather than keep count.
-                window::is_maximized(id).map(Message::WindowMaximized)
+                self.read_maximized(id)
             }
             window::Event::Moved(position) => {
                 self.state.window.x = Some(position.x);

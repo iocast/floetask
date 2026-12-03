@@ -11,7 +11,7 @@ impl Floetask {
             Message::WindowReady(id) => {
                 self.window = id;
                 // The saved flag may be stale, so it is read back from the OS.
-                return id.map_or_else(Task::none, |id| window::is_maximized(id).map(Message::WindowMaximized));
+                return id.map_or_else(Task::none, |id| self.read_maximized(id));
             }
             // Hidden resize edges while maximised; the flag must follow the
             // real window, so it only changes here.
@@ -33,5 +33,20 @@ impl Floetask {
             Message::WindowToggleMaximize => window::toggle_maximize(id),
             _ => Task::none(),
         }
+    }
+
+    /// Asks the OS whether the main window is maximised, and reports it only
+    /// when that differs from the flag. Each message rebuilds the UI and
+    /// redraws; one per resize step made the content shake while resizing,
+    /// because those frames came at a size the window had already left.
+    pub(super) fn read_maximized(&self, id: window::Id) -> Task<Message> {
+        let known = self.maximized;
+        window::is_maximized(id).then(move |maximized| {
+            if maximized == known {
+                Task::none()
+            } else {
+                Task::done(Message::WindowMaximized(maximized))
+            }
+        })
     }
 }
