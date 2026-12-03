@@ -52,6 +52,19 @@ Each entry has:
 - **Watch for**: a WiX setting in cargo-packager to make the desktop shortcut optional, or changes to the built-in template in a new release.
 - **Then**: drop the copy and use the setting; until then, after upgrading cargo-packager, diff the new built-in template against the copy and carry its changes over.
 
+#### AppRun permissions in the AppImage
+
+- **Topic**: Linux installers (AppImage), built in `.github/workflows/release.yml`.
+- **Limit**:
+  - cargo-packager downloads `AppRun-x86_64` with mode `0764`, and its script copies it into the AppDir as `0744`.
+  - appimagetool, which linuxdeploy's AppImage plugin takes from the `continuous` channel, has refused an `AppRun` without `0755` since late 2026, so no AppImage is built.
+- **Workaround**:
+  - The "Provide an executable AppRun" step downloads `AppRun-x86_64` into `~/.cache/.cargo-packager/AppImage/` with mode `0755` before packaging.
+  - cargo-packager keeps a tool that already exists, so the copy in the AppDir stays executable.
+  - The URL is the one cargo-packager 0.11.8 uses.
+- **Watch for**: a cargo-packager release that sets `0755` on the tools it downloads, or that copies `AppRun` with `install -m 755`.
+- **Then**: drop the step; until then, after upgrading cargo-packager, check that the `AppRun` URL in `src/package/appimage/mod.rs` still matches the step's.
+
 ## By topic
 
 Workarounds that don't wait on a library. None yet.
