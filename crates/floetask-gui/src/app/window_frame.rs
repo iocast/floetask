@@ -36,9 +36,8 @@ impl Floetask {
     }
 
     /// Asks the OS whether the main window is maximised, and reports it only
-    /// when that differs from the flag. Each message rebuilds the UI and
-    /// redraws; one per resize step made the content shake while resizing,
-    /// because those frames came at a size the window had already left.
+    /// when that differs from the flag: each message rebuilds the UI and
+    /// redraws, which a resize step should not cost.
     pub(super) fn read_maximized(&self, id: window::Id) -> Task<Message> {
         let known = self.maximized;
         window::is_maximized(id).then(move |maximized| {

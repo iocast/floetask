@@ -32,6 +32,7 @@ struct Cli {
 }
 
 fn main() -> ExitCode {
+    prefer_direct3d();
     attach_parent_console();
     let cli = Cli::parse();
     let paths = AppPaths::resolve(cli.config);
@@ -88,3 +89,20 @@ fn attach_parent_console() {
 
 #[cfg(not(windows))]
 fn attach_parent_console() {}
+
+/// wgpu tries Vulkan first, and on Windows the content shakes while the
+/// window is resized with Vulkan, but not with Direct3D 12. Pick Direct3D 12
+/// unless the user chose a backend with `WGPU_BACKEND`. Without a Direct3D 12
+/// adapter, iced falls back to its software renderer.
+#[cfg(windows)]
+fn prefer_direct3d() {
+    const BACKEND: &str = "WGPU_BACKEND";
+    if std::env::var_os(BACKEND).is_none() {
+        // SAFETY: this runs first in `main`, before any other thread exists
+        // that could read the environment at the same time.
+        unsafe { std::env::set_var(BACKEND, "dx12") };
+    }
+}
+
+#[cfg(not(windows))]
+fn prefer_direct3d() {}

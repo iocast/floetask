@@ -37,6 +37,20 @@ Each entry has:
   - Drop the drawn pointer and card from `drag_layer.rs`, and drop the redraw on every mouse move.
   - Check how Windows, macOS and Linux limit cursor size, since a card is larger than a normal cursor.
 
+#### Content shakes while resizing the window on Windows
+
+- **Topic**: the main window on Windows.
+- **Limit**:
+  - wgpu (27, through iced_wgpu 0.14) tries Vulkan before Direct3D 12, so it picks Vulkan on a GPU that has both.
+  - With Vulkan, and with iced's software renderer tiny-skia, the whole content shakes while the borderless window is resized. Frame pacing (`ICED_PRESENT_MODE`) makes no difference.
+  - Direct3D 12 resizes smoothly.
+  - iced has no setting for the wgpu backend; it only reads `WGPU_BACKEND`.
+- **Workaround**:
+  - On Windows, `prefer_direct3d` in `crates/floetask-app/src/main.rs` sets `WGPU_BACKEND=dx12` first thing in `main`, unless the user set it.
+  - Without a Direct3D 12 adapter, iced falls back to tiny-skia, so the app still starts.
+- **Watch for**: an iced or wgpu release that fixes resizing with Vulkan on Windows, or a backend setting in iced's window or renderer settings.
+- **Then**: resize with `WGPU_BACKEND=vulkan` set; if the content holds still, drop `prefer_direct3d`, or use the iced setting instead of the variable.
+
 ### cargo-packager (now 0.11.8, built in CI with `cargo install cargo-packager --locked`)
 
 #### Desktop shortcut question in the MSI
