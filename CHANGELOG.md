@@ -6,6 +6,11 @@ Format: Keep a Changelog (https://keepachangelog.com), versioning: Semantic Vers
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-03
+
+### Fixed
+- The window's content no longer shakes while you resize it on Windows; 0.7.7 did not fix it. floetask now draws with Direct3D 12 there; set `WGPU_BACKEND` (for example to `vulkan`) to choose another
+
 ## [0.7.7] - 2026-12-03
 
 ### Fixed
@@ -254,7 +259,8 @@ Format: Keep a Changelog (https://keepachangelog.com), versioning: Semantic Vers
 - Settings → About with the version, a check for new releases on start (`check_for_updates` in `config.toml`, on by default) or on request, and one-click install of signed updates
 - Installers for every platform attached to each release: setup `.exe` and `.msi` on Windows, `.app` and `.dmg` on macOS, `.deb` and AppImage on Linux; on Windows the app opens without a console window
 
-[unreleased]: https://github.com/iocast/floetask/compare/v0.7.7...HEAD
+[unreleased]: https://github.com/iocast/floetask/compare/v0.7.8...HEAD
+[0.7.8]: https://github.com/iocast/floetask/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/iocast/floetask/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/iocast/floetask/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/iocast/floetask/compare/v0.7.4...v0.7.5
