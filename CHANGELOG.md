@@ -6,6 +6,8 @@ Format: Keep a Changelog (https://keepachangelog.com), versioning: Semantic Vers
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-05
+
 ### Added
 - Collapse a column of the status board by clicking its header: it shrinks to a narrow strip with its name written top to bottom and its count, still takes dropped cards, and stays collapsed after a restart. Click the strip to expand it
 
@@ -262,7 +264,8 @@ Format: Keep a Changelog (https://keepachangelog.com), versioning: Semantic Vers
 - Settings → About with the version, a check for new releases on start (`check_for_updates` in `config.toml`, on by default) or on request, and one-click install of signed updates
 - Installers for every platform attached to each release: setup `.exe` and `.msi` on Windows, `.app` and `.dmg` on macOS, `.deb` and AppImage on Linux; on Windows the app opens without a console window
 
-[unreleased]: https://github.com/iocast/floetask/compare/v0.7.8...HEAD
+[unreleased]: https://github.com/iocast/floetask/compare/v0.7.9...HEAD
+[0.7.9]: https://github.com/iocast/floetask/compare/v0.7.8...v0.7.9
 [0.7.8]: https://github.com/iocast/floetask/compare/v0.7.7...v0.7.8
 [0.7.7]: https://github.com/iocast/floetask/compare/v0.7.6...v0.7.7
 [0.7.6]: https://github.com/iocast/floetask/compare/v0.7.5...v0.7.6
