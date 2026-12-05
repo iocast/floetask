@@ -135,6 +135,7 @@ maximized = true
         state.calendar_mode = CalendarMode::WorkWeek;
         state.board_grouped = false;
         state.toggle_board_group("priority:A");
+        state.toggle_board_column("done");
         state.toggle_list_group("projects:");
         state.note_window.x = Some(40.0);
         state.note_window.y = Some(60.0);

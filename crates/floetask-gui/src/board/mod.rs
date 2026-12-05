@@ -2,6 +2,7 @@
 //! the dialog that edits a file's columns.
 
 mod update;
+mod vertical_label;
 mod view;
 
 use floetask_domain::listing::LaneId;
@@ -16,6 +17,9 @@ pub enum Message {
     Grouped(bool),
     /// Collapses or expands the board group with this key.
     ToggleGroup(String),
+    /// Collapses or expands the column with this key (`Lane::key`) on
+    /// every board.
+    ToggleColumn(String),
     /// Opens the add dialog for a todo in this lane: a double-click on the
     /// lane, or its right-click menu.
     NewTodo(LaneId),

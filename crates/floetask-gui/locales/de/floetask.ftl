@@ -218,6 +218,7 @@ board_group = Gruppieren
 board_group_by = Nach { $attribute } gruppieren
 board_group_hint = Ein Board pro Gruppe. Aus behält die Sortierung auf einem einzigen Board.
 board_other = Andere Status
+board_expand_column = { $column } aufklappen
 board_columns_title = Board-Spalten für { $file }
 board_columns_hint = Jede Spalte ist ein Status; Erledigt enthält abgeschlossene Aufgaben. Zieh eine Karte in eine andere Spalte, um ihren Status zu ändern.
 status_placeholder = Name, z. B. In Prüfung

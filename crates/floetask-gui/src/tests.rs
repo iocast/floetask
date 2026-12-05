@@ -1251,6 +1251,68 @@ fn dragging_a_card_moves_it_to_another_column() {
 }
 
 #[test]
+fn clicking_a_column_header_collapses_it_and_it_still_takes_cards() {
+    let mut app = app();
+    let _ = app.update(Message::ToggleMainView);
+    let messages = click(&app, "DONE");
+    // The header toggles the column without selecting the lane under it.
+    assert!(
+        messages
+            .iter()
+            .any(|m| matches!(m, Message::Board(board::Message::ToggleColumn(key)) if key == "done")),
+        "{messages:?}"
+    );
+    assert!(
+        !messages
+            .iter()
+            .any(|m| matches!(m, Message::Board(board::Message::SelectLane(_)))),
+        "{messages:?}"
+    );
+    for message in messages {
+        let _ = app.update(message);
+    }
+    assert_eq!(app.state.collapsed_board_columns, ["done"]);
+    let mut ui = simulator(app.view());
+    for text in ["DOING", "Buy milk"] {
+        assert!(ui.find(text).is_ok(), "{text}");
+    }
+    for text in ["DONE", "Send invoice"] {
+        assert!(ui.find(text).is_err(), "{text} should be hidden");
+    }
+    drop(ui);
+    snapshot(&app, "board-collapsed");
+
+    // A card dragged over the collapsed column is dropped there.
+    let messages = click(&app, "Buy milk");
+    for message in messages
+        .into_iter()
+        .filter(|m| !matches!(m, Message::Board(board::Message::Release)))
+    {
+        let _ = app.update(message);
+    }
+    let _ = app.update(Message::Board(board::Message::CardLeft));
+    let _ = app.update(Message::Board(board::Message::Hover(lane(0, 3), true)));
+    let _ = app.update(Message::Board(board::Message::Hover(lane(0, 0), false)));
+    let target = app.drag.as_ref().unwrap().target.clone();
+    let _ = app.update(Message::Board(board::Message::Release));
+    assert!(app.drag.is_none());
+    assert!(app.dialog.is_none(), "a drop is not a click");
+    let moved = app.services.todo_files.move_to_column(
+        Path::new(TODO_PATH),
+        &target.todo,
+        &floetask_domain::board::Column::Done,
+        &app.file_options(),
+    );
+    let _ = app.update(Message::Files(files::Message::Saved(PathBuf::from(TODO_PATH), moved)));
+    assert_eq!(board_lane_bodies(&app)[3].len(), 2);
+
+    // Toggling again expands it.
+    let _ = app.update(Message::Board(board::Message::ToggleColumn("done".to_owned())));
+    assert!(app.state.collapsed_board_columns.is_empty());
+    assert!(simulator(app.view()).find("DONE").is_ok());
+}
+
+#[test]
 fn pressing_and_releasing_in_place_opens_the_todo() {
     let mut app = app();
     let _ = app.update(Message::ToggleMainView);
@@ -2400,6 +2462,21 @@ fn the_title_bar_moves_the_window_while_a_dialog_is_open() {
 
 /// Double-clicks the widget showing `label`.
 fn double_click(app: &Floetask, label: &str) -> Vec<Message> {
+    clicks_below(app, label, 0.0, 2)
+}
+
+/// Like [`double_click`], `below` pixels under the centre of `label`: the
+/// free space of a board column under its header.
+fn double_click_below(app: &Floetask, label: &str, below: f32) -> Vec<Message> {
+    clicks_below(app, label, below, 2)
+}
+
+/// One left click `below` pixels under the centre of `label`.
+fn click_below(app: &Floetask, label: &str, below: f32) -> Vec<Message> {
+    clicks_below(app, label, below, 1)
+}
+
+fn clicks_below(app: &Floetask, label: &str, below: f32, count: usize) -> Vec<Message> {
     use iced::mouse::{Button, Event};
 
     let mut ui = simulator(app.view());
@@ -2407,12 +2484,12 @@ fn double_click(app: &Floetask, label: &str) -> Vec<Message> {
         .find(label)
         .unwrap_or_else(|_| panic!("`{label}` is not on screen"))
         .bounds();
-    ui.point_at(bounds.center());
+    ui.point_at(bounds.center() + iced::Vector::new(0.0, below));
     let click = [
         iced::Event::Mouse(Event::ButtonPressed(Button::Left)),
         iced::Event::Mouse(Event::ButtonReleased(Button::Left)),
     ];
-    let _ = ui.simulate(click.iter().chain(&click).cloned());
+    let _ = ui.simulate(std::iter::repeat_n(click, count).flatten());
     ui.into_messages().collect()
 }
 
@@ -2552,10 +2629,10 @@ fn a_clicked_day_or_lane_is_outlined_until_escape() {
     ));
     assert!(app.selected_day.is_none());
 
-    // On the board, a click on a column header selects the column, a
-    // right-click selects it too, and pressing a card clears it.
+    // On the board, a click in a column's free space selects the column, a
+    // right-click on its header selects it too, and pressing a card clears it.
     let _ = app.update(Message::ShowMainView(MainView::Board));
-    for message in click(&app, "DOING") {
+    for message in click_below(&app, "DOING", 300.0) {
         let _ = app.update(message);
     }
     assert_eq!(app.selected_lane, Some(lane(0, 1)));
@@ -2618,7 +2695,8 @@ fn a_board_lane_adds_a_todo_with_its_status_and_group() {
     let mut app = app();
     let _ = app.update(Message::ToggleMainView);
 
-    let messages = double_click(&app, "DOING");
+    // The column's free space, below its only card: the header collapses it.
+    let messages = double_click_below(&app, "DOING", 300.0);
     assert!(
         messages
             .iter()

@@ -218,6 +218,7 @@ board_group = Group
 board_group_by = Group by { $attribute }
 board_group_hint = One board per group. Off keeps the sort order on a single board.
 board_other = Other statuses
+board_expand_column = Expand { $column }
 board_columns_title = Board columns for { $file }
 board_columns_hint = Each column is a status; Done holds completed todos. Drag a card to another column to change its status.
 status_placeholder = Name, e.g. In review

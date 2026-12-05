@@ -6,6 +6,9 @@ Format: Keep a Changelog (https://keepachangelog.com), versioning: Semantic Vers
 
 ## [Unreleased]
 
+### Added
+- Collapse a column of the status board by clicking its header: it shrinks to a narrow strip with its name written top to bottom and its count, still takes dropped cards, and stays collapsed after a restart. Click the strip to expand it
+
 ## [0.7.8] - 2026-12-03
 
 ### Fixed

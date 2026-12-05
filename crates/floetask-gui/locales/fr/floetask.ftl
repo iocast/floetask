@@ -221,6 +221,7 @@ board_group = Grouper
 board_group_by = Grouper par { $attribute }
 board_group_hint = Un tableau par groupe. Désactivé, l’ordre de tri est conservé sur un seul tableau.
 board_other = Autres statuts
+board_expand_column = Déplier { $column }
 board_columns_title = Colonnes du tableau pour { $file }
 board_columns_hint = Chaque colonne est un statut ; Terminé contient les tâches terminées. Faites glisser une carte vers une autre colonne pour changer son statut.
 status_placeholder = Nom, p. ex. En revue

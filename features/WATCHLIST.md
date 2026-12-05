@@ -14,6 +14,18 @@ Each entry has:
 
 ### iced (now 0.14, with iced_winit 0.14.1 and winit 0.30.13)
 
+#### Rotated text for collapsed board columns
+
+- **Topic**: status board, collapsed columns.
+- **Limit**:
+  - iced's text pipeline only draws upright text. A canvas can rotate text, but the renderer then draws the glyphs as filled outlines instead of through the text pipeline.
+  - Outlines are triangle meshes, which look jagged without multisampling.
+- **Workaround**:
+  - The name of a collapsed column is a small canvas, sized by measuring the text, that draws it turned a quarter clockwise (`board/vertical_label.rs`).
+  - The daemon turns on antialiasing (`lib.rs`). Only meshes use it, and the collapsed strips are the only meshes the app draws.
+- **Watch for**: rotated text in iced's text pipeline, or a text widget with a rotation.
+- **Then**: draw the name with that widget, and drop the canvas, the `canvas` feature and `.antialiasing(true)`.
+
 #### Custom mouse cursor while dragging a todo
 
 - **Topic**: drag and drop (list, board, calendar).

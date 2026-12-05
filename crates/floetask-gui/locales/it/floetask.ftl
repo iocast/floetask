@@ -218,6 +218,7 @@ board_group = Raggruppa
 board_group_by = Raggruppa per { $attribute }
 board_group_hint = Una bacheca per gruppo. Disattivato mantiene l’ordinamento su una sola bacheca.
 board_other = Altri stati
+board_expand_column = Espandi { $column }
 board_columns_title = Colonne della bacheca per { $file }
 board_columns_hint = Ogni colonna è uno stato; Fatto contiene le attività completate. Trascina una scheda in un’altra colonna per cambiarne lo stato.
 status_placeholder = Nome, ad es. In revisione

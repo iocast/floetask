@@ -32,7 +32,7 @@ windows-sys = "^0.61"
 winresource = "^0.1"
 
 # User interface (floetask-gui).
-iced = { version = "^0.14", features = ["advanced", "markdown", "svg", "tokio"] }
+iced = { version = "^0.14", features = ["advanced", "canvas", "markdown", "svg", "tokio"] }
 iced_test = "^0.14"
 iced-markdown-editor = "^0.4"
 tokio = { version = "^1", features = ["rt", "time"] }

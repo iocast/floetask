@@ -16,6 +16,18 @@ pub struct Lane {
     pub todos: Vec<ListedTodo>,
 }
 
+/// The key of the "Other statuses" lane. Not a valid status, so it never
+/// names a status column.
+pub const OTHER_LANE: &str = "*other";
+
+impl Lane {
+    /// A stable name for the lane, the same on every group's board: the
+    /// column key, or `OTHER_LANE`. Collapsed columns are kept by it.
+    pub fn key(&self) -> &str {
+        self.column.as_ref().map_or(OTHER_LANE, Column::key)
+    }
+}
+
 /// One board: a row of columns. When the list is grouped, each group gets
 /// its own board, like swimlanes; in an overview, each file does.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -322,6 +334,14 @@ x 2026-10-01 Sent invoice
             .iter()
             .map(|lane| lane.todos.iter().map(|t| t.todo.body()).collect())
             .collect()
+    }
+
+    #[test]
+    fn lanes_are_named_by_column_key() {
+        let board = board(&BoardColumns::default(), &Query::Empty);
+        let keys: Vec<&str> = board.groups[0].lanes.iter().map(Lane::key).collect();
+        assert_eq!(keys, ["todo", "doing", "waiting", "done", OTHER_LANE]);
+        assert!(!crate::status::is_valid_status(OTHER_LANE));
     }
 
     #[test]

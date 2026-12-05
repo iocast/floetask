@@ -73,6 +73,9 @@ pub fn run(startup: Startup) -> iced::Result {
         app::Floetask::update,
         app::Floetask::view_window,
     )
+    // Rotated text, the names of collapsed board columns, is drawn as glyph
+    // outlines, which look jagged without multisampling.
+    .antialiasing(true)
     .title(app::Floetask::window_title)
     .theme(|app: &app::Floetask, _| app.theme())
     .subscription(app::Floetask::subscription);

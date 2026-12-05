@@ -141,6 +141,9 @@ pub struct AppState {
     pub board_grouped: bool,
     /// Keys of the board groups the user collapsed (`BoardGroup::key`).
     pub collapsed_board_groups: Vec<String>,
+    /// Keys of the board columns the user collapsed to a narrow strip
+    /// (`Lane::key`), on every board.
+    pub collapsed_board_columns: Vec<String>,
     /// Keys of the list groups the user collapsed (`Group::key`).
     pub collapsed_list_groups: Vec<String>,
     pub window: WindowState,
@@ -168,6 +171,7 @@ impl Default for AppState {
             calendar_mode: CalendarMode::default(),
             board_grouped: true,
             collapsed_board_groups: Vec::new(),
+            collapsed_board_columns: Vec::new(),
             collapsed_list_groups: Vec::new(),
             window: WindowState::default(),
             note_window: WindowState {
@@ -320,6 +324,11 @@ impl AppState {
     /// Collapses a board group, or expands it again.
     pub fn toggle_board_group(&mut self, key: &str) {
         toggle_key(&mut self.collapsed_board_groups, key);
+    }
+
+    /// Collapses a board column, or expands it again.
+    pub fn toggle_board_column(&mut self, key: &str) {
+        toggle_key(&mut self.collapsed_board_columns, key);
     }
 
     /// Collapses a list group, or expands it again.

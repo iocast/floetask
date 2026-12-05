@@ -221,6 +221,7 @@ board_group = Agrupar
 board_group_by = Agrupar por { $attribute }
 board_group_hint = Un tablero por grupo. Desactivado mantiene el orden en un solo tablero.
 board_other = Otros estados
+board_expand_column = Expandir { $column }
 board_columns_title = Columnas del tablero de { $file }
 board_columns_hint = Cada columna es un estado; Hecho contiene las tareas completadas. Arrastra una tarjeta a otra columna para cambiar su estado.
 status_placeholder = Nombre, p. ej. En revisión

@@ -17,6 +17,7 @@ use floetask_domain::board::{BoardColumns, Column as BoardColumn, DONE_COLUMN};
 use floetask_domain::listing::{BoardGroup, Lane, LaneId, ListedTodo, board_grouping};
 use floetask_domain::status::key_from_label;
 
+use super::vertical_label::vertical_label;
 use crate::app::{Floetask, Message};
 use crate::i18n::{tr, trf};
 use crate::list::{add_area, body, card_menu, collapsible, file_header, group_header, meta, status_label, status_name};
@@ -80,6 +81,31 @@ pub fn view(app: &Floetask) -> Element<'_, Message> {
 /// Narrowest a column gets before the board scrolls sideways.
 const MIN_LANE_WIDTH: f32 = 200.0;
 const LANE_SPACING: f32 = 12.0;
+/// Width of a collapsed column.
+const STRIP_WIDTH: f32 = 40.0;
+
+/// Whether the user collapsed this column, on every board.
+fn is_collapsed(app: &Floetask, lane: &Lane) -> bool {
+    app.state.collapsed_board_columns.iter().any(|key| key == lane.key())
+}
+
+/// The width one board needs before its open columns get narrower than
+/// `MIN_LANE_WIDTH`, with padding and room for a vertical scrollbar.
+fn board_width(app: &Floetask, group: &BoardGroup) -> f32 {
+    let lanes: f32 = group
+        .lanes
+        .iter()
+        .map(|lane| {
+            if is_collapsed(app, lane) {
+                STRIP_WIDTH
+            } else {
+                MIN_LANE_WIDTH
+            }
+        })
+        .sum();
+    let gaps = group.lanes.len().saturating_sub(1) as f32 * LANE_SPACING;
+    lanes + gaps + 24.0
+}
 
 /// The boards for the available `width`: one row of columns, or one per
 /// group stacked like swimlanes.
@@ -87,15 +113,12 @@ fn boards(app: &Floetask, width: f32) -> Element<'_, Message> {
     let colors = app.colors();
     let scrollbar = || scrollable::Scrollbar::new().width(4).scroller_width(4);
     // The overview's boards can have different columns: the widest decides.
-    let count = app
+    let needed = app
         .board
         .groups
         .iter()
-        .map(|group| group.lanes.len())
-        .max()
-        .unwrap_or(0) as f32;
-    // Padding plus room for a vertical scrollbar.
-    let needed = count * MIN_LANE_WIDTH + (count - 1.0).max(0.0) * LANE_SPACING + 24.0;
+        .map(|group| board_width(app, group))
+        .fold(0.0, f32::max);
     let fits = width >= needed;
     let lane_width = if fits { Fill } else { Length::Fixed(MIN_LANE_WIDTH) };
 
@@ -216,34 +239,23 @@ fn lane<'a>(app: &'a Floetask, id: LaneId, lane: &'a Lane, fill: bool, width: Le
         Some(BoardColumn::Status(status)) => status_label(app, status),
         None => tr("board_other").to_owned(),
     };
-    let header = row![
-        caption(&title, colors),
-        text(lane.todos.len().to_string()).size(11).color(colors.muted)
-    ]
-    .spacing(8)
-    .align_y(Alignment::Center);
-    let cards = Column::with_children(lane.todos.iter().map(|entry| card(app, id, entry, colors)))
-        .spacing(8)
-        .padding(iced::padding::right(6))
-        .width(Fill);
-    let cards: Element<'a, Message> = if fill {
-        scrollable(cards)
-            .direction(theme::thin_scrollbar())
-            .style(theme::slim_scroller(colors))
-            .width(Fill)
-            .height(Fill)
-            .into()
+    let toggle = Message::Board(board::Message::ToggleColumn(lane.key().to_owned()));
+    let collapsed = is_collapsed(app, lane);
+    let (content, width): (Element<'a, Message>, Length) = if collapsed {
+        (
+            collapsed_lane(&title, lane.todos.len(), toggle, fill, colors),
+            Length::Fixed(STRIP_WIDTH),
+        )
     } else {
-        // Room below the cards, so an empty column is still a drop target.
-        column![cards, space().height(28)].width(Fill).into()
+        (open_lane(app, id, lane, &title, toggle, fill), width)
     };
-    let content = column![container(header).padding([4, 6]), cards].spacing(8).width(Fill);
 
+    // A collapsed column still takes dropped cards.
     let target = app.drag.as_ref().is_some_and(|drag| drag.from != id) && app.board_hover == Some(id);
     let droppable = lane.column.is_some();
     let selected = app.selected_lane == Some(id);
     let mut frame = container(content)
-        .padding(10)
+        .padding(if collapsed { [10, 0] } else { [10, 10] })
         .width(width)
         .style(theme::lane(colors, selected || target && droppable))
         .clip(true);
@@ -262,6 +274,76 @@ fn lane<'a>(app: &'a Floetask, id: LaneId, lane: &'a Lane, fill: bool, width: Le
         Message::Board(board::Message::LaneMenu(None)),
         Message::Board(board::Message::SelectLane(id)),
         Message::Board(board::Message::NewTodo(id)),
+    )
+}
+
+/// An open column: its header, which collapses it on a click, and its cards.
+fn open_lane<'a>(
+    app: &'a Floetask,
+    id: LaneId,
+    lane: &'a Lane,
+    title: &str,
+    toggle: Message,
+    fill: bool,
+) -> Element<'a, Message> {
+    let colors = app.colors();
+    let header = row![
+        caption(title, colors),
+        text(lane.todos.len().to_string()).size(11).color(colors.muted)
+    ]
+    .spacing(8)
+    .align_y(Alignment::Center);
+    let header = collapsible(container(header).padding([4, 2]).into(), false, toggle, colors);
+    let cards = Column::with_children(lane.todos.iter().map(|entry| card(app, id, entry, colors)))
+        .spacing(8)
+        .padding(iced::padding::right(6))
+        .width(Fill);
+    let cards: Element<'a, Message> = if fill {
+        scrollable(cards)
+            .direction(theme::thin_scrollbar())
+            .style(theme::slim_scroller(colors))
+            .width(Fill)
+            .height(Fill)
+            .into()
+    } else {
+        // Room below the cards, so an empty column is still a drop target.
+        column![cards, space().height(28)].width(Fill).into()
+    };
+    column![header, cards].spacing(8).width(Fill).into()
+}
+
+/// A collapsed column: a narrow strip with its name written from top to
+/// bottom and its count. A click anywhere on it expands it again.
+fn collapsed_lane<'a>(title: &str, count: usize, toggle: Message, fill: bool, colors: Colors) -> Element<'a, Message> {
+    // Styled like the open column's caption.
+    let name = vertical_label(
+        title.to_uppercase(),
+        11.0,
+        iced::Font {
+            weight: iced::font::Weight::Semibold,
+            ..iced::Font::default()
+        },
+        colors.muted,
+    );
+    let mut strip = column![
+        icon(Icon::ChevronRight, 16.0, colors.muted),
+        name,
+        text(count.to_string()).size(11).color(colors.muted),
+        space().height(28),
+    ]
+    .spacing(8)
+    .width(Fill)
+    .align_x(Alignment::Center);
+    if fill {
+        strip = strip.height(Fill);
+    }
+    let strip = mouse_area(strip)
+        .on_press(toggle)
+        .interaction(mouse::Interaction::Pointer);
+    with_tooltip(
+        strip,
+        trf("board_expand_column", &[("column", title.to_owned().into())]),
+        colors,
     )
 }
 

@@ -25,6 +25,10 @@ impl Floetask {
                 self.state.toggle_board_group(&key);
                 self.persist_state()
             }
+            board::Message::ToggleColumn(key) => {
+                self.state.toggle_board_column(&key);
+                self.persist_state()
+            }
             board::Message::NewTodo(lane) => {
                 // An overview's boards are files: add to that lane's file.
                 let file = self
